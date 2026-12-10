@@ -28,7 +28,7 @@ jobs:
 
       - name: Extract project archive
         run: |
-          tar -xzf AMG_Study_Garage_3.0.tar.gz
+          tar -xzf "AMG_Study_Garage_3.0.tar(2).gz"
           test -f AMG_Study_Garage/app/build.gradle
 
       - name: Setup Gradle
