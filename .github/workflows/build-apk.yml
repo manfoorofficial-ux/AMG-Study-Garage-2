@@ -1,5 +1,5 @@
 
-name: Build AMG Study Garage APK
+name: Build Android APK
 
 on:
   workflow_dispatch:
@@ -30,6 +30,33 @@ jobs:
         run: |
           tar -xzf "AMG_Study_Garage_3.0.tar(2).gz"
           test -f AMG_Study_Garage/app/build.gradle
+
+      - name: Fix Java and Kotlin JVM targets
+        working-directory: AMG_Study_Garage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("app/build.gradle")
+          s = p.read_text()
+
+          if "sourceCompatibility JavaVersion.VERSION_17" not in s:
+              pos = s.rfind("\n}")
+              if pos == -1:
+                  raise SystemExit("Could not find android block")
+              block = """
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          """
+              s = s[:pos] + "\n" + block + s[pos:]
+              p.write_text(s)
+          PY
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
