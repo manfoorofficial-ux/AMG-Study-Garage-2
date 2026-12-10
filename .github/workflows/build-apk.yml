@@ -58,6 +58,24 @@ jobs:
               p.write_text(s)
           PY
 
+      - name: Fix ScrollView property
+        working-directory: AMG_Study_Garage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("app/src/main/java/com/amg/studygarage/MainActivity.kt")
+          s = p.read_text()
+          old = "fillViewport = true"
+          new = "isFillViewport = true"
+
+          if old not in s:
+              raise SystemExit("Expected fillViewport line was not found")
+
+          p.write_text(s.replace(old, new))
+          print("ScrollView property fixed successfully")
+          PY
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
